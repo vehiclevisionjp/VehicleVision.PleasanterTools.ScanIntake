@@ -1,0 +1,219 @@
+/* DesignReference のダイアログと操作部品を Pleasanter の既存テーマに接続する。 */
+:root {
+  --vvpt-scan-intake-dialog-css-ready: 2;
+}
+
+.scan-intake-dialog.vv-dialog {
+  --scan-surface: var(--base-bg, var(--color-surface, Canvas));
+  --scan-text: var(--base-text, var(--color-text, CanvasText));
+  --scan-border: var(--base-border, var(--color-border, ButtonBorder));
+  --scan-border-strong: var(--control-border, var(--color-border-strong, ButtonBorder));
+  --scan-action: var(--btn-positive-bg, var(--color-primary, Highlight));
+  --scan-action-text: var(--btn-positive-label, var(--color-on-fill, HighlightText));
+  --scan-action-border: var(--btn-positive-border, var(--color-primary-edge, Highlight));
+  --scan-hover: var(--btn-normal-hover, var(--color-primary-subtle, ButtonFace));
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - var(--space-8, 32px)));
+  max-height: calc(100dvh - var(--space-8, 32px));
+  padding: 0;
+  background: var(--scan-surface);
+  color: var(--scan-text);
+  border: 1px solid var(--scan-border-strong);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / .28));
+  font-family: var(--font-sans, inherit);
+}
+
+.scan-intake-dialog.vv-dialog::backdrop {
+  background: var(--overlay-bg, color-mix(in srgb, CanvasText 60%, transparent));
+}
+
+.scan-intake-dialog.vv-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.scan-intake-dialog :is(.vv-dialog-head, .vv-dialog-actions, .scan-intake-status) { flex: none; }
+
+.scan-intake-dialog .vv-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  padding: var(--space-4, 16px) var(--space-6, 24px);
+  border-bottom: 1px solid var(--scan-border);
+}
+.scan-intake-dialog .vv-dialog-head h2 {
+  margin: 0;
+  font-family: var(--font-heading, inherit);
+  font-size: var(--fs-lg, 1.25rem);
+  line-height: var(--leading-heading, 1.4);
+}
+.scan-intake-dialog .vv-dialog-body {
+  border: 0;
+  padding: var(--space-4, 16px) var(--space-6, 24px);
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.scan-intake-dialog .vv-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border-block-start: 1px solid var(--scan-border);
+}
+.scan-intake-dialog .scan-intake-status {
+  margin: 0;
+  padding: 0 var(--space-6, 24px) var(--space-4, 16px);
+  overflow-wrap: anywhere;
+}
+.scan-intake-dialog .scan-intake-status:empty { display: none; }
+.scan-intake-dialog .vv-dialog-actions > .vv-btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+.scan-intake-dialog .vv-btn,
+.scan-intake-dialog .vv-select {
+  box-sizing: border-box;
+  min-height: var(--control-h, 40px);
+  padding: 0 var(--space-4, 16px);
+  font: inherit;
+  font-size: var(--fs-sm, .875rem);
+  line-height: var(--leading-control, 1.2);
+  color: var(--scan-text);
+  background: var(--scan-surface);
+  border: 1px solid var(--scan-border-strong);
+  border-radius: var(--radius-md, 8px);
+}
+.scan-intake-dialog .vv-btn { font-family: var(--font-heading, inherit); font-weight: 700; cursor: pointer; }
+.scan-intake-dialog .vv-btn:hover:not(:disabled) { background: var(--scan-hover); }
+.scan-intake-dialog .vv-btn-primary { background: var(--scan-action); color: var(--scan-action-text); border-color: var(--scan-action-border); }
+.scan-intake-dialog .vv-btn-primary:hover:not(:disabled) { background: var(--btn-positive-hover, var(--color-primary-hover, var(--scan-action))); }
+.scan-intake-dialog .vv-btn:disabled { background: var(--base-bg-light, ButtonFace); color: var(--control-text-read, GrayText); border-color: var(--scan-border); cursor: not-allowed; }
+.scan-intake-dialog .vv-btn-sm { min-height: 32px; padding: 0 var(--space-3, 12px); font-size: var(--fs-xs, .75rem); }
+.scan-intake-dialog .vv-dialog-close { flex: none; border-color: transparent; width: var(--control-h, 40px); padding: 0; font-size: var(--fs-lg, 1.25rem); }
+.scan-intake-dialog :is(.vv-btn, .vv-select, input):focus-visible {
+  outline: var(--focus-outline, 3px solid var(--control-border-focus, Highlight));
+  outline-offset: 2px;
+}
+
+.scan-intake-dialog .scan-intake-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3, 12px);
+  margin-bottom: var(--space-4, 16px);
+}
+.scan-intake-dialog .scan-intake-grid label { display: grid; gap: var(--space-1, 4px); min-width: 0; font-size: var(--fs-sm, .875rem); }
+.scan-intake-dialog .scan-intake-checks { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); margin-bottom: var(--space-3, 12px); }
+.scan-intake-dialog .scan-intake-checks:not(:first-child) { margin-top: var(--space-3, 12px); }
+.scan-intake-dialog .scan-intake-files { list-style: none; margin: var(--space-3, 12px) 0 0; padding: 0; }
+.scan-intake-dialog .scan-intake-files:empty { display: none; }
+.scan-intake-dialog .scan-intake-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  padding: var(--space-2, 8px) 0;
+  border-bottom: 1px solid var(--scan-border);
+  overflow-wrap: anywhere;
+}
+
+.vvpt-scan-details {
+  --vvpt-scan-detail-border: var(--scan-border-strong, var(--color-border-strong, GrayText));
+  --vvpt-scan-detail-action: var(--scan-action, var(--color-primary, Highlight));
+  --vvpt-scan-detail-on-action: var(--scan-action-text, var(--color-on-fill, HighlightText));
+  --vvpt-scan-detail-surface: var(--scan-surface, Canvas);
+  min-width: 0;
+  margin-block: var(--space-3, 12px);
+  border: 1px solid var(--vvpt-scan-detail-border);
+  border-radius: var(--radius-md, 8px);
+}
+
+.vvpt-scan-details > summary {
+  cursor: pointer;
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  font-weight: 700;
+}
+
+.vvpt-scan-details .vvpt-scan-choice,
+.vvpt-scan-details .vvpt-scan-switch-row {
+  min-width: 0;
+  margin: var(--space-2, 8px) var(--space-3, 12px);
+  padding: 0;
+  border: 0;
+}
+
+.vvpt-scan-details .vvpt-scan-choice legend { padding: 0; margin-bottom: var(--space-1, 4px); }
+.vvpt-scan-details .vvpt-scan-segments { display: flex; flex-wrap: wrap; row-gap: var(--space-1, 4px); }
+.vvpt-scan-details .vvpt-scan-segments > label { display: inline-flex; position: relative; margin-inline-end: -1px; }
+.vvpt-scan-details .vvpt-scan-segments span {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 var(--space-2, 8px);
+  font-size: var(--fs-sm, .875rem);
+  border: 1px solid var(--vvpt-scan-detail-border);
+  cursor: pointer;
+}
+
+.vvpt-scan-details .vvpt-scan-segments > label:first-child span { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.vvpt-scan-details .vvpt-scan-segments > label:last-child span { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.vvpt-scan-details .vvpt-scan-segments > label > input,
+.vvpt-scan-details .vvpt-scan-switch > input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+.vvpt-scan-details .vvpt-scan-segments input:checked + span,
+.vvpt-scan-details .vvpt-scan-switch input:checked + .vvpt-scan-slider {
+  color: var(--vvpt-scan-detail-on-action);
+  background: var(--vvpt-scan-detail-action);
+  border-color: var(--vvpt-scan-detail-action);
+}
+
+.vvpt-scan-details input:focus-visible + span,
+.vvpt-scan-details summary:focus-visible {
+  outline: 2px solid var(--vvpt-scan-detail-action);
+  outline-offset: 2px;
+}
+
+.vvpt-scan-details .vvpt-scan-switch-row,
+.vvpt-scan-details .vvpt-scan-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); }
+.vvpt-scan-details .vvpt-scan-switch { position: relative; min-height: 32px; cursor: pointer; }
+.vvpt-scan-details .vvpt-scan-slider {
+  display: inline-flex;
+  align-items: center;
+  width: 2.5rem;
+  height: 1.4rem;
+  padding-inline: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--vvpt-scan-detail-border);
+  border-radius: 999px;
+}
+
+.vvpt-scan-details .vvpt-scan-slider::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--vvpt-scan-detail-border);
+}
+
+.vvpt-scan-details input:checked + .vvpt-scan-slider::before {
+  margin-inline-start: auto;
+  background: var(--vvpt-scan-detail-on-action);
+}
+
+.vvpt-scan-details .vvpt-scan-inherited { font-size: var(--fs-xs, .75rem); }
+.vvpt-scan-details .vvpt-scan-inherited:empty, .vvpt-scan-details .vvpt-scan-reset[hidden] { display: none; }
+.vvpt-scan-details .vvpt-scan-reset {
+  padding: 2px 4px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-xs, .75rem);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,0 +1,10 @@
+{
+  "targets": [
+    {
+      "siteId": 100,
+      "label": "書類管理",
+      "attachments": { "AttachmentsA": "スキャン原本", "AttachmentsB": "参考資料" },
+      "fields": { "Title": "件名", "DescriptionA": "備考", "ClassA": "分類", "DateA": "受領日" }
+    }
+  ]
+}

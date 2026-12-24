@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="VehicleVision.PleasanterTools.SessionLink" Version="0.8.0" />
+    <ProjectReference Include="../VehicleVision.PleasanterTools.ScanIntake.Core/VehicleVision.PleasanterTools.ScanIntake.Core.csproj" />
+  </ItemGroup>
+</Project>

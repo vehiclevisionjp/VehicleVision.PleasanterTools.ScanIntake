@@ -1,0 +1,71 @@
+.vvpt-scan-attachment-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, .43fr);
+  gap: var(--space-2, 8px);
+  align-items: stretch;
+}
+
+.vvpt-scan-attachment-pair > * { grid-column: 1 / -1; }
+.vvpt-scan-attachment-pair > .vvpt-scan-drop { grid-column: 1; box-sizing: border-box; min-width: 0; }
+.vvpt-scan-attachment-pair > .vvpt-scan-actions { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
+
+.vvpt-scan-attachment-pair .vvpt-scan-button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1, 4px);
+  min-height: 3.75rem;
+  padding: var(--space-2, 8px);
+  box-sizing: border-box;
+  border: 2px dashed var(--primaryColor, var(--color-primary-text, ButtonBorder));
+  border-radius: var(--radius-sm, 4px);
+  background: var(--control-bg, Canvas);
+  color: var(--base-text, CanvasText);
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--font-heading, inherit);
+  font-size: var(--fs-sm, .875rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.vvpt-scan-attachment-pair .vvpt-scan-button:hover:not(:disabled) { background: var(--btn-normal-hover, var(--color-primary-subtle, ButtonFace)); }
+.vvpt-scan-attachment-pair .vvpt-scan-button:focus-visible { outline: var(--focus-outline, 3px solid var(--control-border-focus, Highlight)); outline-offset: 2px; }
+.vvpt-scan-attachment-pair .vvpt-scan-button:disabled { background: var(--control-bg-read, ButtonFace); color: var(--control-text-read, GrayText); cursor: not-allowed; }
+.vvpt-scan-attachment-pair .vvpt-scan-status:empty { display: none; }
+.vvpt-scan-attachment-pair .vvpt-scan-status { font-size: .85em; overflow-wrap: anywhere; }
+
+.vvpt-scan-attachment-pair .vvpt-scan-icon {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 1.65rem;
+  height: .72rem;
+  margin-top: .45rem;
+  border: 2px solid currentColor;
+  border-radius: .2rem;
+}
+.vvpt-scan-attachment-pair .vvpt-scan-icon::before,
+.vvpt-scan-attachment-pair .vvpt-scan-icon::after { content: ""; position: absolute; }
+.vvpt-scan-attachment-pair .vvpt-scan-icon::before {
+  left: .28rem;
+  bottom: 100%;
+  width: .83rem;
+  height: .47rem;
+  border: 1.5px solid currentColor;
+  border-bottom: 0;
+  border-radius: .12rem .12rem 0 0;
+}
+.vvpt-scan-attachment-pair .vvpt-scan-icon::after {
+  bottom: .15rem;
+  right: .17rem;
+  width: .55rem;
+  border-top: 1px solid currentColor;
+}
+
+@media (max-width: 35rem) {
+  .vvpt-scan-attachment-pair { grid-template-columns: minmax(0, 1fr); }
+  .vvpt-scan-attachment-pair > .vvpt-scan-actions { grid-column: 1; }
+}

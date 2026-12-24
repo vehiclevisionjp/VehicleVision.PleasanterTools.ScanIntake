@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VehicleVision.PleasanterTools.ScanIntake.Core/VehicleVision.PleasanterTools.ScanIntake.Core.csproj" />
+    <Project Path="src/VehicleVision.PleasanterTools.ScanIntake.Web/VehicleVision.PleasanterTools.ScanIntake.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VehicleVision.PleasanterTools.ScanIntake.Core.Tests/VehicleVision.PleasanterTools.ScanIntake.Core.Tests.csproj" />
+  </Folder>
+</Solution>

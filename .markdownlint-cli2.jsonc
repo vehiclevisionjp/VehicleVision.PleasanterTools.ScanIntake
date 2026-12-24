@@ -1,0 +1,9 @@
+// Markdown の検査の設定（scripts/markdownlint.mjs が読む。VS Code の markdownlint 拡張も同じ書式）
+{
+  "config": {
+    "MD013": false,
+    "MD060": { "style": "compact" }
+  },
+  // _reference は参照ソース。wwwroot/vendor と wwwroot/fonts は、画面に同梱する第三者の部品（ライセンスや README を含む）で、自作の文書ではない
+  "ignores": ["_reference/**", "src/**/wwwroot/vendor/**", "src/**/wwwroot/fonts/**"]
+}

@@ -1,0 +1,9 @@
+{
+  "Name": "VVPTScanIntakeAttachment",
+  "Disabled": true,
+  "SiteIdList": [],
+  "Controllers": ["items"],
+  "Actions": ["new", "edit"],
+  "BeforeOpeningPage": true,
+  "Api": false
+}

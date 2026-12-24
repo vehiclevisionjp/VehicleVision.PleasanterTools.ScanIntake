@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "VehicleVision.PleasanterTools.SessionLink": {
+        "type": "Direct",
+        "requested": "[0.8.0, )",
+        "resolved": "0.8.0",
+        "contentHash": "cEcIMlMEGlR3t7k4/idmGd749GxiZD0jM0QMmeweoB+++jyjD4HD6V9NPFqykGl+2kiGU1bWl7sDmnTV0G9Okg=="
+      },
+      "VehicleVision.PleasanterTools.Core.Contracts": {
+        "type": "Transitive",
+        "resolved": "0.3.0",
+        "contentHash": "aT4Wcu5MLXPrjABgYxouG554A62lCNAtu90Xq67zXBEZW/fsUMuYY+X26I8LNiz/RGyIlkymp4aKihPLudHaIQ=="
+      },
+      "VehicleVision.PleasanterTools.DotNetClient": {
+        "type": "Transitive",
+        "resolved": "0.7.0",
+        "contentHash": "9B7c+rIhFI/MlvqBv1C8LwH0t5JwIAI14dG+eQVom6Ha2050hBnLxOwsbr5VwqixHOXDBj5tSIvklUtgmnUZSA==",
+        "dependencies": {
+          "VehicleVision.PleasanterTools.Core.Contracts": "0.3.0"
+        }
+      },
+      "vehiclevision.pleasantertools.scanintake.core": {
+        "type": "Project",
+        "dependencies": {
+          "VehicleVision.PleasanterTools.DotNetClient": "[0.7.0, )"
+        }
+      }
+    }
+  }
+}
