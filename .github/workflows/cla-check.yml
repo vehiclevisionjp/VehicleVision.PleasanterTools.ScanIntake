@@ -1,4 +1,3 @@
-# 署名一覧はPRのbaseブランチから読み込む。
 # Questionnaire の方式。PR のコードは実行せず、base 側の署名一覧だけを見る。
 # 外部の CLA サービスへ作者の情報を渡さない。
 name: CLA Check

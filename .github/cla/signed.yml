@@ -4,12 +4,13 @@
 #
 # 書き方
 #   - login: GitHub のログイン名
-#     issue: 同意を提出したIssueの番号
-#     signed_at: 管理者が同意と許諾権限を確認した日（YYYY-MM-DD）
+#     signed: 署名を受け取った日（YYYY-MM-DD）
 #     type: individual | corporate
 #     note: 法人名・受領日・社内の管理番号など（法人の署名者の権限をメールで確認した場合。メールの内容は書かない）
 #
 # 一覧から外しても、それ以前の貢献に対する許諾は有効（CLA.md の 2.1）。
+# Scan Intake では、受領日の代わりに issue（同意 Issue 番号）と
+# signed_at（管理者が同意と許諾権限を確認した日）を記録する。
 signatories:
   - login: pmc-ko
     issue: 7
