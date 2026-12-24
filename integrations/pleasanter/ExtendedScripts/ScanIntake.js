@@ -101,7 +101,7 @@
       status.setAttribute('role', 'status');
       actions.append(button, status);
 
-      bridge ??= import(new URL('pleasanter.mjs?v=5', url).href).catch(error => { bridge = undefined; throw error; });
+      bridge ??= import(new URL('pleasanter.mjs?v=6', url).href).catch(error => { bridge = undefined; throw error; });
       bridge.then(({ openScanIntake }) => {
         button.addEventListener('click', async () => {
           try {

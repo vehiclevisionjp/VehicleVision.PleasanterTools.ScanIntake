@@ -34,7 +34,7 @@ function select(label, choices) {
 let loadingStyles;
 
 function stylesReady() {
-  return getComputedStyle(document.documentElement).getPropertyValue('--vvpt-scan-intake-dialog-css-ready').trim() === '3';
+  return getComputedStyle(document.documentElement).getPropertyValue('--vvpt-scan-intake-dialog-css-ready').trim() === '4';
 }
 
 export function prepareScanDialog() {
@@ -42,7 +42,7 @@ export function prepareScanDialog() {
   loadingStyles ??= new Promise((resolve, reject) => {
     const link = element('link');
     link.rel = 'stylesheet';
-    link.href = new URL('./pleasanter-dialog.css?v=5', import.meta.url).href;
+    link.href = new URL('./pleasanter-dialog.css?v=6', import.meta.url).href;
     link.dataset.scanIntakeDialog = '';
     const timer = setTimeout(fail, 10000);
     function fail() {
@@ -171,7 +171,7 @@ export function showScanDialog(url, context, targetAttachment, apply, openPopup)
       const options = Object.fromEntries(Object.entries(choices).map(([key, control]) => [key, readingOptions[key][1][control.value][1]]));
       queue(await scanWithHome({ ...options, ...details.values(), ocr: ocr.control.checked, continuous: continuous.control.checked },
         message => { status.textContent = message; }));
-    }), 'vv-btn-secondary scan-intake-start');
+    }), 'vv-btn-primary scan-intake-start');
     if (scanEnabled) {
       for (const [key, [caption, available]] of Object.entries(readingOptions)) {
         const options = Object.entries(available).map(([value, [text]]) => [value, text]);
