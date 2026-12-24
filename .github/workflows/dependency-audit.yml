@@ -1,3 +1,4 @@
+# lock fileを基準にnpmとNuGetの依存関係を検査する。
 name: Dependency Audit
 on:
   push:

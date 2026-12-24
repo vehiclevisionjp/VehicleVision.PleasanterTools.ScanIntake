@@ -1,3 +1,4 @@
+# 公開処理は検証済みのZIPとSHA-256だけをReleaseに添付する。
 # タグ・master・版整合性検査と dry-run の運用は Questionnaire から採用した。
 name: Release
 on:

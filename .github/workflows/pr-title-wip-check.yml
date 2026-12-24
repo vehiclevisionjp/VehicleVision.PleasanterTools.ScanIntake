@@ -1,3 +1,4 @@
+# レビュー前のWIP PRがマージ条件を満たさないようにする。
 name: PR Title WIP Check
 on:
   pull_request:
