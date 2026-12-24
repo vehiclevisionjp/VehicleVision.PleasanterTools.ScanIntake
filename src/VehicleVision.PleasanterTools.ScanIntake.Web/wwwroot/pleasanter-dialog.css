@@ -1,6 +1,6 @@
 /* DesignReference のダイアログと操作部品を Pleasanter の既存テーマに接続する。 */
 :root {
-  --vvpt-scan-intake-dialog-css-ready: 3;
+  --vvpt-scan-intake-dialog-css-ready: 4;
 }
 
 .scan-intake-dialog.vv-dialog {
@@ -182,7 +182,21 @@
   cursor: pointer;
 }
 
-.vvpt-scan-controls .vvpt-scan-segments input[value="superfine"] + span { max-width: 6em; }
+.scan-intake-dialog .vvpt-scan-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.scan-intake-dialog .vvpt-scan-segments > label { display: flex; min-width: 0; }
+.scan-intake-dialog .vvpt-scan-segments > label:last-child { margin-inline-end: 0; }
+.scan-intake-dialog .vvpt-scan-segments span {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--space-1, 4px);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .vvpt-scan-controls .vvpt-scan-segments > label:first-child span { border-start-start-radius: 6px; border-end-start-radius: 6px; }
 .vvpt-scan-controls .vvpt-scan-segments > label:last-child span { border-start-end-radius: 6px; border-end-end-radius: 6px; }
 .vvpt-scan-controls .vvpt-scan-segments > label > input,
