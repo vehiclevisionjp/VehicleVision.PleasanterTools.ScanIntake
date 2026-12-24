@@ -1,3 +1,4 @@
+# PRで追加される依存関係をGitHubの依存グラフと照合する。
 name: Dependency Review
 on:
   pull_request:

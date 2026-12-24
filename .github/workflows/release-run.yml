@@ -1,3 +1,4 @@
+# 正式リリースのタグ作成には専用のGitHub Appを使う。
 name: Create Release Tag
 on:
   workflow_dispatch:
