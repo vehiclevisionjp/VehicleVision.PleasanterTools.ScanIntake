@@ -29,8 +29,10 @@ SPDX 表記： `AGPL-3.0-or-later OR LicenseRef-PMC-Commercial`
   その利用者に対して改変版のソースコードを提供する義務**が生じます
 - 本ソフトウェアと結合した著作物を配布する場合、その全体を AGPL で提供する必要があります
 
-<!-- license:begin usage=web -->
-本ソフトウェアは、利用者または運用者が配置するWebアプリです。
+<!-- license:begin usage=web-service -->
+**本ソフトウェアは利用者または運用者が配置した Scan Intake の認証付きブラウザー画面を公開する用途であり、
+「ネットワーク越しのサービス提供」に該当しやすい**点に注意してください。
+改変せずに運用する場合は、改変版のソースコードを提供する義務は生じません。
 <!-- license:end usage -->
 
 組織の内部での利用や受託での提供など、義務の有無が分かりにくい場面は確認してください。
@@ -84,6 +86,13 @@ AGPL の義務（ソースコード開示・コピーレフト）を負わずに
 `packages.lock.json` を置いているリポジトリでは、推移的依存と実際の版もそこで確認できます。
 
 <!-- license:begin deps-note=free -->
+### 当社の共通部品 SessionLink
+
+本ソフトウェアは、本人確認に `VehicleVision.PleasanterTools.SessionLink` の NuGet パッケージを利用します。
+SessionLink は LGPL-3.0-or-later・AGPL-3.0-or-later・商用ライセンスの 3 層で提供されます。
+本ソフトウェアを AGPL で利用する場合は SessionLink も AGPL で利用します。
+本ソフトウェアの商用ライセンスには、組み込まれた SessionLink が含まれます。
+単体での利用条件は、[SessionLink の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.SessionLink/blob/v0.8.0/LICENSING.md) を参照してください。
 <!-- license:end deps-note -->
 
 これは意図的な制約です。**コピーレフト系（GPL / AGPL / SSPL 等）の依存が 1 つでも入ると、
@@ -108,14 +117,6 @@ DotNetClient は寛容ライセンスではなく、**LGPL-3.0-or-later・AGPL-3
 
 DotNetClient の条件は、次を参照してください。
 [DotNetClient の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.DotNetClient/blob/develop/LICENSING.md)
-
-### 当社の共通部品 SessionLink
-
-本ソフトウェアは、本人確認に `VehicleVision.PleasanterTools.SessionLink` の NuGet パッケージを利用します。
-SessionLink は LGPL-3.0-or-later・AGPL-3.0-or-later・商用ライセンスの 3 層で提供されます。
-本ソフトウェアを AGPL で利用する場合は SessionLink も AGPL で利用します。
-本ソフトウェアの商用ライセンスには、組み込まれた SessionLink が含まれます。
-単体での利用条件は、[SessionLink の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.SessionLink/blob/v0.8.0/LICENSING.md) を参照してください。
 <!-- license:end dotnetclient -->
 
 <!-- license:begin sessionlink=off -->
