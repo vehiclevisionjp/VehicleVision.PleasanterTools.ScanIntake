@@ -148,9 +148,9 @@
     },
     {
       "name": "VehicleVision.PleasanterTools.ScanIntake",
-      "visibility": "internal",
-      "includeCodeQL": false,
-      "extraChecks": [],
+      "visibility": "public",
+      "includeCodeQL": true,
+      "extraChecks": ["license-check", "notice-consistency"],
       "notApplicableFiles": {}
     },
     {

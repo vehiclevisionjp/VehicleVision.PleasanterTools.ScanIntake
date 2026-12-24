@@ -46,6 +46,10 @@ jobs:
         run: dotnet build --no-restore -c Release
       - name: テストする
         run: dotnet test --no-build -c Release --logger trx --results-directory TestResults
+      - name: ブラウザーテスト用の Chromium をインストールする
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: 管理画面とフォーム連携を検証する
+        run: npm run test:browser
       - name: 配布物を作成する
         id: package
         shell: pwsh
@@ -77,3 +81,21 @@ jobs:
       - run: bash scripts/reference-isolation-check.sh
       - run: bash scripts/test-reference-isolation-check.sh
       - run: bash scripts/test-sync-reference.sh
+
+  license-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash scripts/license-check.sh
+
+  notice-consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash scripts/notice-check.sh

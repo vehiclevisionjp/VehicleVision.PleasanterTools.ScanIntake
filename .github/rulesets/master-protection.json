@@ -66,6 +66,14 @@
           {
             "context": "cla",
             "integration_id": 15368
+          },
+          {
+            "context": "license-check",
+            "integration_id": 15368
+          },
+          {
+            "context": "notice-consistency",
+            "integration_id": 15368
           }
         ]
       }

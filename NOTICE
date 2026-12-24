@@ -19,7 +19,7 @@ https://github.com/Implem/Implem.Pleasanter
 https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
 
 Pleasanter Web API クライアント（Core が NuGet で参照し、Web アプリの配布物にも含まれる）:
-VehicleVision.PleasanterTools.DotNetClient 0.7.0 — LGPL-3.0-or-later OR AGPL-3.0-or-later OR 商用（LicenseRef-PMC-Commercial）の 3 層（自社）
+VehicleVision.PleasanterTools.DotNetClient 0.7.0 / LGPL-3.0-or-later OR AGPL-3.0-or-later OR 商用（LicenseRef-PMC-Commercial）の 3 層（自社）
 https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.DotNetClient
 NuGet では PackageLicenseFile で LICENSING.md を表示する（SPDX の式は持たない）。推移的依存は、次の Core.Contracts だけ（packages.lock.json）。
 本リポジトリ（AGPL ＋ 商用のデュアル）の A（AGPL）では DotNetClient も AGPL で、B（商用）では組み込まれた DotNetClient を商用ライセンスに含める。
@@ -31,22 +31,19 @@ https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
 PleasanterTools 内の組み込みは、呼び出し元と一体として扱う（LICENSING.md を参照）。
 
 Pleasanterセッションの本人確認（Web が NuGet で参照）:
-VehicleVision.PleasanterTools.SessionLink 0.8.0 — LGPL-3.0-or-later OR AGPL-3.0-or-later OR 商用（LicenseRef-PMC-Commercial）の 3 層（自社）
+VehicleVision.PleasanterTools.SessionLink 0.8.0 / LGPL-3.0-or-later OR AGPL-3.0-or-later OR 商用（LicenseRef-PMC-Commercial）の 3 層（自社）
 https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.SessionLink/tree/v0.8.0
 PleasanterTools 内の組み込みは、呼び出し元と一体として扱う（LICENSING.md を参照）。
 
 テスト用の直接依存（配布物には含めない）:
-Microsoft.NET.Test.Sdk — MIT
-https://github.com/microsoft/vstest/blob/main/LICENSE
-xunit — Apache-2.0
-https://github.com/xunit/xunit/blob/main/LICENSE
-xunit.runner.visualstudio — Apache-2.0
-https://github.com/xunit/visualstudio.xunit/blob/main/License.txt
-coverlet.collector — MIT
-https://github.com/coverlet-coverage/coverlet/blob/master/LICENSE
+Microsoft.NET.Test.Sdk 18.12.0 / MIT / https://github.com/microsoft/vstest/blob/main/LICENSE
+xunit 2.9.3 / Apache-2.0 / https://github.com/xunit/xunit/blob/main/LICENSE
+xunit.runner.visualstudio 4.0.1 / Apache-2.0 / https://github.com/xunit/visualstudio.xunit/blob/main/License.txt
+coverlet.collector 10.1.1 / MIT / https://github.com/coverlet-coverage/coverlet/blob/master/LICENSE
 
 推移的依存と実際の版は各プロジェクトの packages.lock.json に記録する。
 
 開発用（実行環境へ配布しない）:
-- markdownlint — MIT: https://github.com/DavidAnson/markdownlint/blob/main/LICENSE
+- markdownlint 0.42.2 / MIT / https://github.com/DavidAnson/markdownlint/blob/main/LICENSE
 - KaTeX（markdownlint の推移的依存）— MIT: https://github.com/KaTeX/KaTeX/blob/main/LICENSE
+- @playwright/test 1.66.1 / Apache-2.0 / https://github.com/microsoft/playwright/blob/v1.66.1/LICENSE

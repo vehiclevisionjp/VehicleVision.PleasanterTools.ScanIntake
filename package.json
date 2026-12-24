@@ -10,9 +10,11 @@
   "scripts": {
     "audit": "npm audit --audit-level=moderate",
     "lint:md": "node scripts/markdownlint.mjs",
-    "lint:md:fix": "node scripts/markdownlint.mjs --fix"
+    "lint:md:fix": "node scripts/markdownlint.mjs --fix",
+    "test:browser": "playwright test --config=tests/browser/playwright.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "markdownlint": "0.42.2"
   },
   "overrides": {
