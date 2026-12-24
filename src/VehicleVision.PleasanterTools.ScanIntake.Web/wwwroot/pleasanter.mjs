@@ -1,4 +1,4 @@
-import { prepareScanDialog, showScanDialog } from './pleasanter-dialog.mjs?v=4';
+import { prepareScanDialog, showScanDialog } from './pleasanter-dialog.mjs?v=5';
 import { scanDetails } from './scan-details.mjs';
 
 let activeWindow;

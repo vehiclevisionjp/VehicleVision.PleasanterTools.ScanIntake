@@ -1,5 +1,5 @@
 import { scanWithHome } from './scan.mjs';
-import { createScanDetails, scanDetails } from './scan-details.mjs';
+import { createScanDetails, createScanSwitch, createSegments, scanDetails } from './scan-details.mjs';
 
 const maxBytes = 15 * 1024 * 1024;
 const readingOptions = {
@@ -31,18 +31,10 @@ function select(label, choices) {
   return { control, field };
 }
 
-function check(label) {
-  const control = element('input');
-  control.type = 'checkbox';
-  const field = element('label');
-  field.append(control, ` ${label}`);
-  return { control, field };
-}
-
 let loadingStyles;
 
 function stylesReady() {
-  return getComputedStyle(document.documentElement).getPropertyValue('--vvpt-scan-intake-dialog-css-ready').trim() === '2';
+  return getComputedStyle(document.documentElement).getPropertyValue('--vvpt-scan-intake-dialog-css-ready').trim() === '3';
 }
 
 export function prepareScanDialog() {
@@ -50,7 +42,7 @@ export function prepareScanDialog() {
   loadingStyles ??= new Promise((resolve, reject) => {
     const link = element('link');
     link.rel = 'stylesheet';
-    link.href = new URL('./pleasanter-dialog.css?v=4', import.meta.url).href;
+    link.href = new URL('./pleasanter-dialog.css?v=5', import.meta.url).href;
     link.dataset.scanIntakeDialog = '';
     const timer = setTimeout(fail, 10000);
     function fail() {
@@ -76,6 +68,7 @@ export function showScanDialog(url, context, targetAttachment, apply, openPopup)
   status.setAttribute('role', 'status');
   const header = element('header', '', 'vv-dialog-head vv-dialog-heading');
   const controls = element('fieldset', '', 'vv-dialog-body');
+  const scrollArea = element('div', '', 'scan-intake-scroll');
   const footer = element('footer', '', 'vv-dialog-actions');
   const list = element('ul', '', 'scan-intake-files');
   const files = [];
@@ -99,7 +92,8 @@ export function showScanDialog(url, context, targetAttachment, apply, openPopup)
   const title = element('h2', 'ScanSnapでスキャン');
   title.id = 'ScanIntakeDialogTitle';
   header.append(title, close);
-  dialog.append(header, controls, status, footer);
+  scrollArea.append(controls);
+  dialog.append(header, scrollArea, status, footer);
   dialog.addEventListener('cancel', event => { if (busy) { event.preventDefault(); } });
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
 
@@ -153,7 +147,7 @@ export function showScanDialog(url, context, targetAttachment, apply, openPopup)
     const target = formOnly ? { attachments: { [targetAttachment]: '添付ファイル' } }
       : settings.targets.find(entry => entry.id === url.searchParams.get('profileId') && String(entry.siteId) === context.siteId);
     if (!target) { throw new Error('このサイトで利用できる取り込み設定が見つかりません。'); }
-    const grid = element('div', '', 'scan-intake-grid');
+    const grid = element('div', '', 'scan-intake-grid vvpt-scan-controls');
     const column = url.searchParams.get('attachment');
     if (targetAttachment && (!Object.hasOwn(target.attachments, targetAttachment) || (column && column !== targetAttachment))) {
       throw new Error('起動元の添付欄はこの設定で使用できません。');
@@ -169,26 +163,27 @@ export function showScanDialog(url, context, targetAttachment, apply, openPopup)
     const choices = {};
     const details = createScanDetails('scan-dialog');
     details.apply(url.searchParams, target.scan);
-    const checks = element('div', '', 'scan-intake-checks');
+    const checks = element('div', '', 'scan-intake-checks vvpt-scan-controls');
     const scanEnabled = settings.scanEnabled;
-    const ocr = check('検索可能PDF（日本語）');
-    const continuous = check('継続読み取り');
+    const ocr = createScanSwitch('検索可能PDF（日本語）');
+    const continuous = createScanSwitch('継続読み取り');
     const scan = button('ScanSnapで読み取る', () => run(async () => {
       const options = Object.fromEntries(Object.entries(choices).map(([key, control]) => [key, readingOptions[key][1][control.value][1]]));
       queue(await scanWithHome({ ...options, ...details.values(), ocr: ocr.control.checked, continuous: continuous.control.checked },
         message => { status.textContent = message; }));
-    }));
+    }), 'vv-btn-secondary scan-intake-start');
     if (scanEnabled) {
       for (const [key, [caption, available]] of Object.entries(readingOptions)) {
-        const picker = select(caption, Object.fromEntries(Object.entries(available).map(([name, value]) => [name, value[0]])));
+        const options = Object.entries(available).map(([value, [text]]) => [value, text]);
+        const picker = createSegments(`scan-dialog-${key}`, caption, options);
         const initial = url.searchParams.get(key) ?? target.scan?.[key] ?? Object.keys(available)[0];
         if (!Object.hasOwn(available, initial)) { throw new Error('URLの読み取り条件を確認してください。'); }
-        picker.control.value = initial;
-        choices[key] = picker.control;
+        picker.value = initial;
+        choices[key] = picker;
         grid.append(picker.field);
       }
       const updateOcr = () => { ocr.control.disabled = choices.format.value !== 'pdf'; };
-      choices.format.addEventListener('change', updateOcr);
+      choices.format.field.addEventListener('change', updateOcr);
       updateOcr();
       checks.append(ocr.field, continuous.field);
     }

@@ -1,6 +1,6 @@
 /* DesignReference のダイアログと操作部品を Pleasanter の既存テーマに接続する。 */
 :root {
-  --vvpt-scan-intake-dialog-css-ready: 2;
+  --vvpt-scan-intake-dialog-css-ready: 3;
 }
 
 .scan-intake-dialog.vv-dialog {
@@ -13,7 +13,7 @@
   --scan-action-border: var(--btn-positive-border, var(--color-primary-edge, Highlight));
   --scan-hover: var(--btn-normal-hover, var(--color-primary-subtle, ButtonFace));
   box-sizing: border-box;
-  width: min(32rem, calc(100vw - var(--space-8, 32px)));
+  width: min(40rem, calc(100vw - var(--space-8, 32px)));
   max-height: calc(100dvh - var(--space-8, 32px));
   padding: 0;
   background: var(--scan-surface);
@@ -30,6 +30,7 @@
 
 .scan-intake-dialog.vv-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
 .scan-intake-dialog :is(.vv-dialog-head, .vv-dialog-actions, .scan-intake-status) { flex: none; }
+.scan-intake-dialog .scan-intake-scroll { min-height: 0; overflow-y: auto; }
 
 .scan-intake-dialog .vv-dialog-head {
   display: flex;
@@ -50,8 +51,6 @@
   padding: var(--space-4, 16px) var(--space-6, 24px);
   margin: 0;
   min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
 }
 .scan-intake-dialog .vv-dialog-actions {
   display: flex;
@@ -96,13 +95,14 @@
 
 .scan-intake-dialog .scan-intake-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-3, 12px);
   margin-bottom: var(--space-4, 16px);
 }
 .scan-intake-dialog .scan-intake-grid label { display: grid; gap: var(--space-1, 4px); min-width: 0; font-size: var(--fs-sm, .875rem); }
 .scan-intake-dialog .scan-intake-checks { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); margin-bottom: var(--space-3, 12px); }
 .scan-intake-dialog .scan-intake-checks:not(:first-child) { margin-top: var(--space-3, 12px); }
+.scan-intake-dialog .scan-intake-start { width: 100%; }
 .scan-intake-dialog .scan-intake-files { list-style: none; margin: var(--space-3, 12px) 0 0; padding: 0; }
 .scan-intake-dialog .scan-intake-files:empty { display: none; }
 .scan-intake-dialog .scan-intake-files li {
@@ -115,11 +115,14 @@
   overflow-wrap: anywhere;
 }
 
-.vvpt-scan-details {
+.vvpt-scan-controls {
   --vvpt-scan-detail-border: var(--scan-border-strong, var(--color-border-strong, GrayText));
   --vvpt-scan-detail-action: var(--scan-action, var(--color-primary, Highlight));
   --vvpt-scan-detail-on-action: var(--scan-action-text, var(--color-on-fill, HighlightText));
   --vvpt-scan-detail-surface: var(--scan-surface, Canvas);
+}
+
+.vvpt-scan-details {
   min-width: 0;
   margin-block: var(--space-3, 12px);
   border: 1px solid var(--vvpt-scan-detail-border);
@@ -136,28 +139,54 @@
 .vvpt-scan-details .vvpt-scan-switch-row {
   min-width: 0;
   margin: var(--space-2, 8px) var(--space-3, 12px);
-  padding: 0;
-  border: 0;
+  padding: var(--space-2, 8px) 0 0;
+  border-block-start: 1px solid var(--scan-border, var(--vvpt-scan-detail-border));
 }
 
-.vvpt-scan-details .vvpt-scan-choice legend { padding: 0; margin-bottom: var(--space-1, 4px); }
-.vvpt-scan-details .vvpt-scan-segments { display: flex; flex-wrap: wrap; row-gap: var(--space-1, 4px); }
-.vvpt-scan-details .vvpt-scan-segments > label { display: inline-flex; position: relative; margin-inline-end: -1px; }
-.vvpt-scan-details .vvpt-scan-segments span {
+.vvpt-scan-details summary + .vvpt-scan-choice { border: 0; padding-block-start: 0; }
+.vvpt-scan-controls .vvpt-scan-choice { display: grid; gap: var(--space-1, 4px); min-width: 0; }
+.vvpt-scan-controls .vvpt-scan-choice-label { font-size: var(--fs-sm, .875rem); }
+.vvpt-scan-details .vvpt-scan-choice { grid-template-columns: 6rem minmax(0, 1fr); align-items: start; }
+.vvpt-scan-details .vvpt-scan-choice-label { padding-block-start: var(--space-2, 8px); }
+.vvpt-scan-details .vvpt-scan-manual {
+  grid-column: 2;
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-2, 8px);
+  font: inherit;
+  color: inherit;
+  background: var(--vvpt-scan-detail-surface);
+  border: 1px solid var(--vvpt-scan-detail-border);
+  border-radius: var(--radius-md, 8px);
+}
+.vvpt-scan-details .vvpt-scan-manual[hidden] { display: none; }
+@media (max-width: 420px) {
+  .vvpt-scan-details .vvpt-scan-choice { grid-template-columns: minmax(0, 1fr); }
+  .vvpt-scan-details .vvpt-scan-choice-label { padding-block-start: 0; }
+  .vvpt-scan-details .vvpt-scan-manual { grid-column: 1; }
+}
+.vvpt-scan-controls .vvpt-scan-segments { display: flex; flex-wrap: wrap; row-gap: var(--space-1, 4px); }
+.vvpt-scan-controls .vvpt-scan-segments > label { display: inline-flex; position: relative; margin-inline-end: -1px; align-self: stretch; }
+.vvpt-scan-controls .vvpt-scan-segments span {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   min-height: 36px;
   padding: 0 var(--space-2, 8px);
   font-size: var(--fs-sm, .875rem);
+  line-height: 1.25;
+  text-align: center;
   border: 1px solid var(--vvpt-scan-detail-border);
   cursor: pointer;
 }
 
-.vvpt-scan-details .vvpt-scan-segments > label:first-child span { border-start-start-radius: 6px; border-end-start-radius: 6px; }
-.vvpt-scan-details .vvpt-scan-segments > label:last-child span { border-start-end-radius: 6px; border-end-end-radius: 6px; }
-.vvpt-scan-details .vvpt-scan-segments > label > input,
-.vvpt-scan-details .vvpt-scan-switch > input {
+.vvpt-scan-controls .vvpt-scan-segments input[value="superfine"] + span { max-width: 6em; }
+.vvpt-scan-controls .vvpt-scan-segments > label:first-child span { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.vvpt-scan-controls .vvpt-scan-segments > label:last-child span { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.vvpt-scan-controls .vvpt-scan-segments > label > input,
+.vvpt-scan-controls .vvpt-scan-switch > input {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -165,23 +194,25 @@
   clip-path: inset(50%);
 }
 
-.vvpt-scan-details .vvpt-scan-segments input:checked + span,
-.vvpt-scan-details .vvpt-scan-switch input:checked + .vvpt-scan-slider {
+.vvpt-scan-controls .vvpt-scan-segments input:checked + span,
+.vvpt-scan-controls .vvpt-scan-switch input:checked + .vvpt-scan-slider {
   color: var(--vvpt-scan-detail-on-action);
   background: var(--vvpt-scan-detail-action);
   border-color: var(--vvpt-scan-detail-action);
 }
 
-.vvpt-scan-details input:focus-visible + span,
+.vvpt-scan-controls input:focus-visible + span,
+.vvpt-scan-controls select:focus-visible,
 .vvpt-scan-details summary:focus-visible {
   outline: 2px solid var(--vvpt-scan-detail-action);
   outline-offset: 2px;
 }
 
 .vvpt-scan-details .vvpt-scan-switch-row,
-.vvpt-scan-details .vvpt-scan-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); }
-.vvpt-scan-details .vvpt-scan-switch { position: relative; min-height: 32px; cursor: pointer; }
-.vvpt-scan-details .vvpt-scan-slider {
+.vvpt-scan-controls .vvpt-scan-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); }
+.vvpt-scan-controls .vvpt-scan-switch { position: relative; min-height: 32px; cursor: pointer; }
+.vvpt-scan-controls .vvpt-scan-switch:has(input:disabled) { opacity: .55; cursor: default; }
+.vvpt-scan-controls .vvpt-scan-slider {
   display: inline-flex;
   align-items: center;
   width: 2.5rem;
@@ -192,7 +223,7 @@
   border-radius: 999px;
 }
 
-.vvpt-scan-details .vvpt-scan-slider::before {
+.vvpt-scan-controls .vvpt-scan-slider::before {
   content: "";
   inline-size: 1rem;
   block-size: 1rem;
@@ -200,7 +231,7 @@
   background: var(--vvpt-scan-detail-border);
 }
 
-.vvpt-scan-details input:checked + .vvpt-scan-slider::before {
+.vvpt-scan-controls input:checked + .vvpt-scan-slider::before {
   margin-inline-start: auto;
   background: var(--vvpt-scan-detail-on-action);
 }
