@@ -47,3 +47,13 @@ coverlet.collector 10.1.1 / MIT / https://github.com/coverlet-coverage/coverlet/
 - markdownlint 0.42.2 / MIT / https://github.com/DavidAnson/markdownlint/blob/main/LICENSE
 - KaTeX（markdownlint の推移的依存）— MIT: https://github.com/KaTeX/KaTeX/blob/main/LICENSE
 - @playwright/test 1.66.1 / Apache-2.0 / https://github.com/microsoft/playwright/blob/v1.66.1/LICENSE
+
+管理画面の共通Web UI（配色・部品・テーマ、DesignReference 2.6）:
+https://github.com/vehiclevisionjp/VehicleVision.DesignReference/tree/05161ad191080bc7a6c7dc217667d54558605211
+Material Icons（追加・保存・閉じる）— Apache-2.0: https://github.com/google/material-design-icons/blob/master/LICENSE
+ライセンス全文は配布物の wwwroot/icons/MaterialIcons-LICENSE.txt を参照。
+
+管理画面に同梱するフォント（DesignReference の minimum 構成）:
+- Zen Kaku Gothic New / SIL Open Font License 1.1 / https://github.com/googlefonts/zen-kaku-gothic
+- Zen Maru Gothic / SIL Open Font License 1.1 / https://github.com/googlefonts/zen-marugothic
+サブセットのライセンス全文は配布物の wwwroot/fonts/admin/licenses/ を参照。

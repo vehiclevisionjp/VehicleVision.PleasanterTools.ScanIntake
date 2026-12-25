@@ -1,23 +1,50 @@
 import { expect, test } from '@playwright/test';
 import { origin, runApp, useApp } from './app-fixture.mjs';
 
-test('一般利用者には管理操作が表示されず、管理 API も拒否される', async ({ page }) => {
+const pathBase = '/vp/scan';
+
+test('一般利用者と未認証利用者は管理ページと管理 API に直接アクセスできない', async ({ page }) => {
   await runApp(false, async app => {
     await useApp(page, app);
-    const loaded = page.waitForResponse(origin + '/api/settings');
-    await page.goto(origin);
+    const loaded = page.waitForResponse(app.base + '/api/settings');
+    await page.goto(app.base + '/');
     expect(await (await loaded).json()).toMatchObject({ canManageProfiles: false });
-    await expect(page.getByText('取り込み設定を管理')).toBeHidden();
-    const paths = await page.evaluate(async () => {
-      const list = await fetch('/api/profiles');
-      const save = await fetch('/api/profiles', {
+    await expect(page.getByRole('link', { name: '取り込み設定を管理' })).toBeHidden();
+    const admin = await page.goto(app.base + '/admin/');
+    expect(admin.status()).toBe(403);
+    for (const path of ['/admin', '/ADMIN/', '/admin/index.html', '/admin/profiles.mjs', '/admin/?formOnly=1']) {
+      const response = await fetch(app.upstream + pathBase + path, {
+        headers: { Authorization: app.basic }, redirect: 'manual'
+      });
+      expect(response.status, path).toBe(403);
+    }
+    const paths = await page.evaluate(async root => {
+      const url = root + '/api/profiles';
+      const list = await fetch(url);
+      const save = await fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
       });
       return [list.status, save.status];
-    });
+    }, app.base);
     expect(paths).toEqual([403, 403]);
-    expect((await fetch(app.upstream + '/api/profiles')).status).toBe(401);
-  });
+    for (const path of ['/admin/', '/admin/profiles.mjs', '/api/profiles']) {
+      expect((await fetch(app.upstream + pathBase + path)).status).toBe(401);
+    }
+  }, pathBase);
+});
+
+test('SessionLinkの未ログイン時は管理ページを戻り先にしてログインへ案内する', async () => {
+  await runApp(false, async app => {
+    const response = await fetch(app.upstream + pathBase + '/admin/?returnUrl=https://elsewhere.test/', {
+      redirect: 'manual'
+    });
+    expect(response.status).toBe(302);
+    const login = new URL(response.headers.get('location'));
+    expect(login.origin).toBe(origin);
+    expect(login.pathname).toBe('/users/login');
+    expect(login.searchParams.get('ReturnUrl')).toBe(pathBase + '/admin/');
+    expect((await fetch(app.upstream + pathBase + '/admin/profiles.mjs', { redirect: 'manual' })).status).toBe(401);
+  }, pathBase, 'sessionlink');
 });
 
 const form = `<!doctype html><html lang="ja"><title>添付フォームのテスト</title>
@@ -37,41 +64,83 @@ const form = `<!doctype html><html lang="ja"><title>添付フォームのテス�
 test('管理画面で作成・編集した設定をフォームから呼び出して指定の添付欄に戻せる', async ({ page }) => {
   await runApp(true, async app => {
     await useApp(page, app, form);
-    await page.goto(origin);
-    await page.getByText('取り込み設定を管理').click();
-    const admin = page.locator('#profile-admin');
+    const redirect = await fetch(app.upstream + pathBase + '/admin', {
+      headers: { Authorization: app.basic }, redirect: 'manual'
+    });
+    expect(redirect.status).toBe(302);
+    expect(redirect.headers.get('location')).toBe(pathBase + '/admin/');
+
+    await page.goto(app.base + '/');
+    await page.getByRole('link', { name: '取り込み設定を管理' }).click();
+    await expect(page).toHaveURL(app.base + '/admin/');
+    await expect(page.getByRole('heading', { name: '設定セット管理' })).toBeVisible();
+    await expect(page.getByRole('rowheader', { name: 'テスト台帳' })).toBeVisible();
+    await expect(page.getByText('site-100')).toBeVisible();
+    expect(await page.evaluate(async () =>
+      (await document.fonts.load('16px "Zen Kaku Gothic New"', '設定セット')).some(font => font.status === 'loaded'))).toBe(true);
+    await page.getByRole('button', { name: 'ダーク', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('button', { name: 'ライト', exact: true }).click();
+
+    const table = page.getByRole('table', { name: '登録済みの設定セット' });
+    const add = page.getByRole('button', { name: '設定セットを追加する' });
+    const admin = page.getByRole('dialog');
+    await page.setViewportSize({ width: 320, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await add.focus();
+    await add.press('Enter');
+    await expect(admin).toHaveAccessibleName('設定セットを追加する');
+    await expect(admin.getByLabel('設定名')).toBeFocused();
+    expect(await admin.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(admin).toBeHidden();
+    await expect(add).toBeFocused();
+    await add.press('Enter');
     await expect(admin.getByRole('combobox', { name: 'サイトID' })).toHaveValue('100');
+    await admin.getByRole('button', { name: '保存する' }).click();
+    await expect(admin.getByLabel('設定名')).toHaveAttribute('aria-invalid', 'true');
+    await expect(admin.getByText('添付欄を1つ以上選んでください。')).toBeVisible();
+
     await admin.getByLabel('設定名').fill('書類の取り込み');
+    await page.keyboard.press('Escape');
+    await expect(admin.getByText('保存前の変更を破棄しますか。')).toBeVisible();
+    await admin.getByRole('button', { name: '編集を続ける' }).click();
+    await expect(admin.getByLabel('設定名')).toHaveValue('書類の取り込み');
     await admin.getByRole('checkbox', { name: 'スキャン原本 (AttachmentsB)' }).check();
     await admin.getByRole('checkbox', { name: '区分 (ClassA)' }).check();
-    await admin.getByRole('combobox', { name: '形式' }).selectOption('pdf');
-    await admin.getByRole('combobox', { name: '画質' }).selectOption('fine');
-    const overrides = admin.getByRole('group', { name: 'この設定IDでURL上書きを許可する項目' });
+    await admin.getByRole('radiogroup', { name: '形式' }).getByText('PDF', { exact: true }).click();
+    await admin.getByRole('radiogroup', { name: '画質' }).getByText('ファイン', { exact: true }).click();
+    const overrides = admin.getByRole('group', { name: 'URLでの上書きを許可する項目' });
     await overrides.getByRole('checkbox', { name: '画質 (quality)' }).uncheck();
-    await admin.getByRole('button', { name: '設定を保存' }).click();
-    await expect(admin.getByRole('status')).toHaveText('取り込み設定を保存しました。');
-    const id = await admin.getByLabel('設定ID').inputValue();
-    expect(id).toMatch(/^[a-f0-9]{32}$/);
+    await admin.getByRole('button', { name: '保存する' }).click();
+    await expect(admin).toBeHidden();
+    await expect(page.getByText('設定セットを保存しました。')).toBeVisible();
+    const saved = table.getByRole('row', { name: /書類の取り込み/ });
+    const id = (await saved.getByText(/^[a-f0-9]{32}$/).innerText()).trim();
 
+    await page.setViewportSize({ width: 960, height: 900 });
     await page.reload();
-    await page.getByText('取り込み設定を管理').click();
-    await admin.getByRole('combobox', { name: '編集する設定' }).selectOption(id);
+    await table.getByRole('button', { name: '書類の取り込みを編集する' }).click();
+    await expect(admin).toHaveAccessibleName('設定セットを編集する');
+    await expect(admin.getByLabel('設定ID')).toHaveValue(id);
     await expect(admin.getByRole('checkbox', { name: '区分 (ClassA)' })).toBeChecked();
     await admin.getByLabel('設定名').fill('書類の取り込み 改訂');
-    await admin.getByRole('combobox', { name: '画質' }).selectOption('superfine');
-    await admin.getByRole('button', { name: '設定を保存' }).click();
-    await expect(admin.getByRole('status')).toHaveText('取り込み設定を保存しました。');
-    await expect(admin.getByLabel('設定ID')).toHaveValue(id);
-    const rejected = await page.evaluate(async profileId => {
-      const response = await fetch('/api/settings?' + new URLSearchParams({ mode: 'form', profileId, quality: 'normal' }));
+    await admin.getByRole('radiogroup', { name: '画質' }).getByText('スーパーファイン', { exact: true }).click();
+    await admin.getByRole('button', { name: '保存する' }).click();
+    await expect(admin).toBeHidden();
+    await expect(table.getByRole('row', { name: /書類の取り込み 改訂/ }).getByText(id)).toBeVisible();
+    const rejected = await page.evaluate(async ({ base, profileId }) => {
+      const response = await fetch(base + '/api/settings?' + new URLSearchParams({ mode: 'form', profileId, quality: 'normal' }));
       return response.status;
-    }, id);
+    }, { base: app.base, profileId: id });
     expect(rejected).toBe(403);
 
     for (const isNew of [true, false]) {
       await page.setViewportSize({ width: isNew ? 320 : 960, height: 900 });
       await page.goto(origin + '/test-form');
-      await page.evaluate(async ({ id, isNew }) => {
+      await page.evaluate(async ({ base, id, isNew }) => {
         document.getElementById('IsNew').value = String(isNew);
         window.$p = { siteId: () => 100, id: () => isNew ? 100 : 105 };
         const input = document.getElementById('Results_AttachmentsB.input');
@@ -89,11 +158,11 @@ test('管理画面で作成・編集した設定をフォームから呼び出�
           async Scan() { finish(['test-file']); return 0; },
           GetBlobData: async () => new Blob(['%PDF-1.4'], { type: 'application/pdf' })
         } };
-        const { openScanIntake } = await import('/pleasanter.mjs');
+        const { openScanIntake } = await import(base + '/pleasanter.mjs');
         document.querySelector('button').addEventListener('click', () => openScanIntake({
-          url: location.origin + '/', profileId: id, targetAttachment: 'AttachmentsB', compression: '5'
+          url: base + '/', profileId: id, targetAttachment: 'AttachmentsB', compression: '5'
         }));
-      }, { id, isNew });
+      }, { base: app.base, id, isNew });
       const opener = page.getByRole('button', { name: 'ScanSnapでスキャン' });
       await opener.focus();
       await opener.press('Enter');
@@ -115,5 +184,5 @@ test('管理画面で作成・編集した設定をフォームから呼び出�
       await expect(page.locator('#AttachmentsA')).toHaveValue('[]');
       expect(await page.evaluate(() => window.scansnap.websdk.compression)).toBe(5);
     }
-  });
+  }, pathBase);
 });

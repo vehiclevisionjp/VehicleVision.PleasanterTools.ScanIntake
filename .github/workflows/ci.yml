@@ -46,6 +46,8 @@ jobs:
         run: dotnet build --no-restore -c Release
       - name: テストする
         run: dotnet test --no-build -c Release --logger trx --results-directory TestResults
+      - name: 管理画面の同梱フォントを確認する
+        run: node src/VehicleVision.PleasanterTools.ScanIntake.Web/wwwroot/fonts/admin/verify-fonts.mjs
       - name: ブラウザーテスト用の Chromium をインストールする
         run: npx playwright install --with-deps --only-shell chromium
       - name: 管理画面とフォーム連携を検証する

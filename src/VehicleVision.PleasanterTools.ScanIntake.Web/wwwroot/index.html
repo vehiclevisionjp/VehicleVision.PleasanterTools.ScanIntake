@@ -4,13 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PleasanterTools Scan Intake</title>
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/biikurun-icon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="./icons/biikurun-icon-180.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./pleasanter-dialog.css?v=6">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
   <main>
-    <header><h1>書類取り込み</h1><p>PleasanterTools · Scan Intake</p></header>
+    <header>
+      <h1>書類取り込み</h1>
+      <p>PleasanterTools · Scan Intake</p>
+      <a id="profile-admin-link" href="./admin/" hidden>取り込み設定を管理</a>
+    </header>
     <fieldset id="controls" disabled>
       <legend class="sr-only">取り込み操作</legend>
       <section id="destination-section" aria-labelledby="destination">
@@ -51,34 +58,6 @@
       <button id="save" type="button" class="primary">添付と入力項目を保存</button>
     </fieldset>
     <p id="status" role="status" aria-live="polite"></p>
-    <details id="profile-admin" hidden>
-      <summary>取り込み設定を管理</summary>
-      <form id="profile-form">
-        <div class="columns">
-          <label>編集する設定<select id="profile-edit"></select></label>
-          <label>設定名<input id="profile-name" maxlength="100" required></label>
-          <label>サイトID<select id="profile-site" required></select></label>
-        </div>
-        <div class="row" id="profile-identifier" hidden>
-          <label>設定ID<input id="profile-id" readonly></label>
-          <button type="button" id="profile-copy">設定IDをコピー</button>
-        </div>
-        <fieldset><legend>添付欄</legend><div class="columns" id="profile-columns"></div></fieldset>
-        <fieldset><legend>更新項目</legend><div class="columns" id="profile-fields"></div></fieldset>
-        <fieldset><legend>読み取りの初期値</legend><div class="columns">
-          <label>形式<select id="profile-format"><option value="">アプリ既定</option><option value="pdf">PDF</option><option value="jpeg">JPEG</option></select></label>
-          <label>画質<select id="profile-quality"><option value="">アプリ既定</option><option value="auto">自動</option><option value="normal">ノーマル</option><option value="fine">ファイン</option><option value="superfine">スーパーファイン</option></select></label>
-          <label>カラー<select id="profile-color"><option value="">アプリ既定</option><option value="auto">自動</option><option value="color">カラー</option><option value="gray">グレー</option></select></label>
-          <label>読み取り面<select id="profile-side"><option value="">アプリ既定</option><option value="auto">機器既定</option><option value="duplex">両面</option><option value="simplex">片面</option></select></label>
-        </div><div id="profile-scan-details"></div></fieldset>
-        <fieldset id="profile-overrides-group" hidden><legend>この設定IDでURL上書きを許可する項目</legend><div class="columns" id="profile-overrides"></div></fieldset>
-        <div class="row">
-          <button type="submit">設定を保存</button>
-          <button type="button" id="profile-reload">設定を読み直す</button>
-        </div>
-        <p id="profile-status" role="status" aria-live="polite"></p>
-      </form>
-    </details>
   </main>
 </body>
 </html>
