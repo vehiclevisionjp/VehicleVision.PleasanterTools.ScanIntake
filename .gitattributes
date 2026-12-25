@@ -2,3 +2,6 @@
 *.sh text eol=lf
 *.yml text eol=lf
 *.md text eol=lf
+
+# 配布元のフォントライセンス本文をそのまま収録する。
+src/VehicleVision.PleasanterTools.ScanIntake.Web/wwwroot/fonts/admin/licenses/*.txt text eol=lf whitespace=-blank-at-eol

@@ -12,7 +12,7 @@ export const origin = 'https://scanintake.test';
 const project = fileURLToPath(new URL('../../src/VehicleVision.PleasanterTools.ScanIntake.Web/', import.meta.url));
 const dll = join(project, 'bin', 'Release', 'net10.0', 'VehicleVision.PleasanterTools.ScanIntake.Web.dll');
 
-export async function runApp(admin, use) {
+export async function runApp(admin, use, pathBase = '', auth = 'basic') {
   const directory = await mkdtemp(join(tmpdir(), 'scanintake-browser-'));
   let child;
   try {
@@ -40,10 +40,10 @@ export async function runApp(admin, use) {
         ...Object.fromEntries(Object.entries(process.env).filter(([name]) =>
           !/^(SCANINTAKE_|VVPT_PLEASANTER_|ASPNETCORE_)/i.test(name))),
         ASPNETCORE_URLS: upstream,
-        SCANINTAKE_AUTH: 'basic',
+        SCANINTAKE_AUTH: auth,
         SCANINTAKE_PASSWORD: password,
         SCANINTAKE_PUBLIC_ORIGIN: origin,
-        SCANINTAKE_PATH_BASE: '',
+        SCANINTAKE_PATH_BASE: pathBase,
         SCANINTAKE_SETTINGS_JSON: JSON.stringify(settings),
         SCANINTAKE_PROFILE_ADMINS: JSON.stringify(admin ? ['intake'] : []),
         SCANINTAKE_PROFILES_FILE: join(directory, 'profiles.json'),
@@ -51,7 +51,9 @@ export async function runApp(admin, use) {
         SCANINTAKE_FORM_ORIGINS: JSON.stringify([origin]),
         SCANINTAKE_FORM_ONLY_ENABLED: 'false',
         SCANINTAKE_SDK_DIR: sdkRoot,
-        VVPT_PLEASANTER_BASE_URL: 'http://127.0.0.1:1',
+        VVPT_PLEASANTER_BASE_URL: auth === 'sessionlink' ? origin : 'http://127.0.0.1:1',
+        SCANINTAKE_SESSIONLINK_TENANT_ID: '1',
+        SCANINTAKE_SESSIONLINK_KEYS_JSON: JSON.stringify({ intake: randomBytes(16).toString('hex') }),
         VVPT_PLEASANTER_API_KEY: randomBytes(16).toString('hex')
       },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -70,7 +72,7 @@ export async function runApp(admin, use) {
       if (!ready) { await sleep(250); }
     }
     if (!ready) { throw new Error('Scan Intake did not start: ' + log); }
-    await use({ upstream, basic });
+    await use({ upstream, basic, base: origin + pathBase, pathBase });
   } finally {
     if (child?.pid && child.exitCode === null && child.signalCode === null) {
       const closed = once(child, 'close');

@@ -88,6 +88,7 @@ var sdkFiles = new Dictionary<string, string>(StringComparer.Ordinal)
     ["scansnap.js"] = "Resources/scansnap.websdk.js"
 };
 var webRoot = Path.GetFullPath(builder.Environment.WebRootPath);
+var adminRoot = Path.Combine(builder.Environment.ContentRootPath, "Admin");
 var profiles = new IntakeProfiles(settings.Targets, config["SCANINTAKE_PROFILES_FILE"], webRoot);
 var launchPolicy = JsonSerializer.Deserialize<LaunchPolicy>(config["SCANINTAKE_LAUNCH_POLICY_JSON"] ?? "null", JsonSerializerOptions.Web)
     ?? LaunchPolicy.Default;
@@ -111,7 +112,7 @@ if (formOnlyEnabled && (authMode != "sessionlink" || !formOrigins.Contains(origi
 }
 var formOnlyAssets = new HashSet<string>(StringComparer.Ordinal)
 {
-    "/api/form-access", "/app.mjs", "/profiles.mjs", "/style.css", "/scan.mjs", "/pleasanter.mjs",
+    "/api/form-access", "/app.mjs", "/request.mjs", "/style.css", "/scan.mjs", "/pleasanter.mjs",
     "/pleasanter-dialog.mjs", "/pleasanter-dialog.css", "/scan-details.mjs", "/form-launcher.mjs", "/vendor/jquery.js", "/vendor/scansnap.js"
 };
 if (!string.IsNullOrEmpty(sdkRoot))
@@ -184,11 +185,13 @@ app.Use(async (context, next) =>
         var verifier = context.RequestServices.GetRequiredService<PleasanterSsoClient>();
         var session = await verifier.VerifyAsync(context.Request.Headers.Cookie.OfType<string>(),
             cancellationToken: context.RequestAborted);
-        if (session.Status == SessionCheck.NotLoggedIn && HttpMethods.IsGet(context.Request.Method) &&
-            (context.Request.Path == pathBase || context.Request.Path == pathBase + "/"))
+        var isAdminEntry = context.Request.Path == pathBase + "/admin" || context.Request.Path == pathBase + "/admin/";
+        var isIntakeEntry = context.Request.Path == pathBase || context.Request.Path == pathBase + "/";
+        if (session.Status == SessionCheck.NotLoggedIn && HttpMethods.IsGet(context.Request.Method) && (isAdminEntry || isIntakeEntry))
         {
             var query = context.Request.QueryString.ToString();
-            response.Redirect(QueryHelpers.AddQueryString(signInUrl, "ReturnUrl", pathBase + "/" + (query.Length <= 2048 ? query : "")));
+            var returnUrl = isAdminEntry ? pathBase + "/admin/" : pathBase + "/" + (query.Length <= 2048 ? query : "");
+            response.Redirect(QueryHelpers.AddQueryString(signInUrl, "ReturnUrl", returnUrl));
             return;
         }
         var relativePath = context.Request.Path.Value![pathBase.Length..];
@@ -271,6 +274,26 @@ contentTypes.Mappings[".mjs"] = "text/javascript";
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 app.UseRouting();
+var readMethods = new[] { HttpMethods.Get, HttpMethods.Head };
+app.MapMethods("/admin", readMethods, (HttpContext context) =>
+{
+    RequireProfileAdmin(context);
+    return string.Equals(context.Request.Path.Value, "/admin/", StringComparison.Ordinal)
+        ? Results.File(Path.Combine(adminRoot, "index.html"), "text/html; charset=utf-8")
+        : Results.Redirect(context.Request.PathBase + "/admin/");
+});
+var adminAssets = new HashSet<string>(StringComparer.Ordinal)
+{
+    "profiles.mjs", "admin.css", "colors-explicit.css", "app-base.css",
+    "app-ui.css", "app-layout.css", "app-dialog-actions.css", "app-theme-init.js", "app-theme.js"
+};
+app.MapMethods("/admin/{file}", readMethods, (string file, HttpContext context) =>
+{
+    RequireProfileAdmin(context);
+    return adminAssets.Contains(file) && contentTypes.TryGetContentType(file, out var type)
+        ? Results.File(Path.Combine(adminRoot, file), type)
+        : Results.NotFound();
+});
 app.MapGet("/api/form-access", (HttpContext context) =>
 {
     if (!formOnlyEnabled)
