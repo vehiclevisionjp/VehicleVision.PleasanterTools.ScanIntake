@@ -3,4 +3,7 @@
     <PackageReference Include="VehicleVision.PleasanterTools.SessionLink" Version="0.8.0" />
     <ProjectReference Include="../VehicleVision.PleasanterTools.ScanIntake.Core/VehicleVision.PleasanterTools.ScanIntake.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Admin/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

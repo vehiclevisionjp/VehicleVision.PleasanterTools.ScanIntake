@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>設定セット管理 | Scan Intake</title>
+  <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../icons/biikurun-icon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../icons/biikurun-icon-180.png">
+  <script src="./app-theme-init.js" data-key="vv-scanintake-admin-theme"></script>
+  <link rel="stylesheet" href="./colors-explicit.css">
+  <link rel="stylesheet" href="./app-base.css">
+  <link rel="stylesheet" href="../css/admin/app-fonts.css">
+  <link rel="stylesheet" href="./app-ui.css">
+  <link rel="stylesheet" href="./app-layout.css">
+  <link rel="stylesheet" href="./app-dialog-actions.css">
+  <link rel="stylesheet" href="../pleasanter-dialog.css?v=6">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./app-theme.js" data-key="vv-scanintake-admin-theme" defer></script>
+  <script type="module" src="./profiles.mjs"></script>
+</head>
+<body class="profile-admin-page">
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="vv-header vv-app-header vv-app-header-surface admin-header">
+    <div class="vv-brand"><span>Scan Intake</span></div>
+    <nav class="vv-global-nav" aria-label="アプリメニュー">
+      <a href="../">書類取り込み</a>
+      <a href="./" aria-current="page">設定セット管理</a>
+    </nav>
+    <div class="vv-header-tools">
+      <div class="vv-segmented" role="group" aria-label="表示テーマ">
+        <button type="button" data-theme-set="light" aria-pressed="true">ライト</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">ダーク</button>
+        <button type="button" data-theme-set="auto" aria-pressed="false">システム</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="admin-main" tabindex="-1">
+    <div class="vv-page-head">
+      <div>
+        <h1>設定セット管理</h1>
+        <p class="vv-page-description">サイトごとの添付先と読み取りの初期値を管理します。</p>
+      </div>
+      <div class="vv-page-actions">
+        <button id="profile-new" class="vv-btn vv-btn-primary" type="button" disabled>
+          <span class="vv-dialog-action-icon vv-dialog-icon-add" aria-hidden="true"></span>設定セットを追加する
+        </button>
+      </div>
+    </div>
+    <p id="profiles-status" class="admin-status" role="status">設定セットを読み込んでいます。</p>
+    <p id="profiles-error" class="vv-alert vv-alert-danger" role="alert" hidden></p>
+    <section id="profiles-panel" class="vv-card vv-panel" aria-labelledby="profiles-title" aria-busy="true">
+      <div class="vv-panel-head admin-list-heading">
+        <h2 id="profiles-title">設定セット一覧</h2>
+        <button id="profile-reload" class="vv-btn vv-btn-secondary" type="button" disabled>再読み込み</button>
+      </div>
+      <div class="vv-panel-body">
+        <p id="profiles-empty" class="vv-empty" hidden>設定セットがありません。「設定セットを追加する」から登録できます。</p>
+        <div class="vv-table-wrap" id="profiles-table-wrap" tabindex="0" role="region" aria-label="設定セット一覧。狭い画面では横にスクロールできます。" hidden>
+          <table class="vv-table">
+            <caption class="visually-hidden">登録済みの設定セット</caption>
+            <thead><tr><th scope="col">設定名</th><th scope="col">サイトID</th><th scope="col">設定ID</th><th scope="col">操作</th></tr></thead>
+            <tbody id="profiles-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="profile-editor" class="vv-dialog admin-dialog" aria-labelledby="profile-editor-title">
+    <form id="profile-form" novalidate>
+      <header class="vv-dialog-head vv-dialog-heading">
+        <h2 id="profile-editor-title">設定セットを追加する</h2>
+        <button type="button" id="profile-close" class="vv-icon-btn vv-dialog-close" aria-label="閉じる">
+          <span class="vv-dialog-action-icon vv-dialog-icon-close" aria-hidden="true"></span>
+        </button>
+      </header>
+      <div class="vv-dialog-body admin-editor-body">
+        <fieldset id="profile-controls">
+          <legend class="visually-hidden">設定セットの内容</legend>
+          <div class="vv-form-grid">
+            <div class="vv-field">
+              <label class="vv-label" for="profile-name">設定名<span class="vv-required" aria-hidden="true">必須</span></label>
+              <input class="vv-input" id="profile-name" maxlength="100" required autocomplete="off" autofocus>
+              <p class="vv-error" id="profile-name-error" hidden>設定名を入力してください。</p>
+            </div>
+            <div class="vv-field">
+              <label class="vv-label" for="profile-site">サイトID<span class="vv-required" aria-hidden="true">必須</span></label>
+              <select class="vv-select" id="profile-site" required></select>
+              <p class="vv-error" id="profile-site-error" hidden>サイトIDを選んでください。</p>
+            </div>
+          </div>
+          <div class="admin-id-field" id="profile-identifier" hidden>
+            <div class="vv-field"><label class="vv-label" for="profile-id">設定ID</label><input class="vv-input" id="profile-id" readonly></div>
+            <button type="button" id="profile-copy" class="vv-btn vv-btn-secondary">設定IDをコピー</button>
+          </div>
+          <fieldset class="admin-editor-section" id="profile-attachment-group">
+            <legend>添付欄<span class="vv-required" aria-hidden="true">必須</span></legend>
+            <div class="admin-choices" id="profile-columns"></div>
+            <p class="vv-error" id="profile-attachment-error" hidden>添付欄を1つ以上選んでください。</p>
+          </fieldset>
+          <fieldset class="admin-editor-section">
+            <legend>更新項目</legend>
+            <div class="admin-choices" id="profile-fields"></div>
+          </fieldset>
+          <fieldset class="admin-editor-section">
+            <legend>読み取りの初期値</legend>
+            <div class="vv-form-grid vvpt-scan-controls" id="profile-defaults"></div>
+            <div id="profile-scan-details"></div>
+          </fieldset>
+          <fieldset class="admin-editor-section" id="profile-overrides-group" hidden>
+            <legend>URLでの上書きを許可する項目</legend>
+            <div class="admin-choices" id="profile-overrides"></div>
+          </fieldset>
+        </fieldset>
+        <p id="profile-editor-status" class="admin-status" role="status"></p>
+        <p id="profile-editor-error" class="vv-alert vv-alert-danger" role="alert" hidden></p>
+        <div id="profile-discard-panel" class="vv-state admin-discard" hidden>
+          <p id="profile-discard-question" role="status">保存前の変更を破棄しますか。</p>
+          <div class="vv-form-actions">
+            <button id="profile-keep" type="button" class="vv-btn vv-btn-secondary" aria-describedby="profile-discard-question">編集を続ける</button>
+            <button id="profile-discard" type="button" class="vv-btn vv-btn-danger-outline">変更を破棄する</button>
+          </div>
+        </div>
+      </div>
+      <footer class="vv-dialog-actions" id="profile-actions">
+        <button type="button" id="profile-cancel" class="vv-btn vv-btn-secondary">キャンセル</button>
+        <button type="submit" id="profile-save" class="vv-btn vv-btn-primary">
+          <span class="vv-dialog-action-icon vv-dialog-icon-save" aria-hidden="true"></span>保存する
+        </button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

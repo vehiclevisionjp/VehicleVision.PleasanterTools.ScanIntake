@@ -1,5 +1,5 @@
 import { scanWithHome } from './scan.mjs';
-import { enableProfileAdmin } from './profiles.mjs';
+import { request } from './request.mjs';
 import { createScanDetails, requireScanDetail, scanDetails } from './scan-details.mjs';
 
 const byId = id => document.getElementById(id);
@@ -37,22 +37,6 @@ const currentTarget = () => targets.find(entry => entry.id === site.value);
 
 function status(message) {
   byId('status').textContent = message;
-}
-
-async function request(path, input) {
-  const response = await fetch(new URL(path, import.meta.url), input ? {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input)
-  } : {});
-  const contentType = response.headers.get('Content-Type') ?? '';
-  const data = contentType.includes('application/json') || contentType.includes('+json') ? await response.json() : null;
-  if (!response.ok || data === null) {
-    throw new Error(data?.error ?? (response.status === 401 || response.status === 403
-      ? 'アクセスできません。ログインを確認して画面を開き直してください。'
-      : `Scan Intakeから想定外の応答がありました（HTTP ${response.status}）。`));
-  }
-  return data;
 }
 
 async function run(operation) {
@@ -312,9 +296,7 @@ try {
     ? new URLSearchParams([...launch].filter(([key]) => Object.hasOwn(scanDetails, key))).toString() : location.search;
   const settings = await request(settingsUrl);
   if (settings.canManageProfiles && !formMode) {
-    enableProfileAdmin(request, async () => {
-      if (!controls.disabled) { refreshSettings(await request(settingsUrl)); }
-    });
+    byId('profile-admin-link').hidden = false;
   }
   configureLaunch();
   if (formOnly) {

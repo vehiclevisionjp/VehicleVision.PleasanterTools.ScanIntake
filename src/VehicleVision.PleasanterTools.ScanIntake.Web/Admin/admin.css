@@ -1,0 +1,85 @@
+.admin-main {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(var(--space-4), 4vw, var(--space-8));
+}
+
+.admin-list-heading, .admin-id-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.admin-list-heading { justify-content: space-between; }
+.admin-list-heading h2 { margin: 0; }
+.admin-id-field .vv-field { flex: 1 1 14rem; margin: 0; }
+.admin-id-field { margin-bottom: var(--space-4); }
+.admin-status { color: var(--color-text-muted); }
+.admin-status:empty { margin: 0; }
+.admin-profile-id { white-space: nowrap; }
+.admin-list-heading + .vv-panel-body { padding: 0; }
+#profiles-empty { padding: var(--space-6); }
+
+.admin-dialog {
+  width: min(46rem, calc(100% - var(--space-4)));
+  max-height: calc(100dvh - var(--space-4));
+  overflow: hidden;
+}
+
+.admin-dialog > form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - var(--space-4) - 2px);
+}
+
+.admin-dialog .admin-editor-body { min-height: 0; overflow-y: auto; }
+.admin-dialog fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+
+.admin-dialog .admin-editor-section {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-editor-section legend {
+  padding-inline-end: var(--space-2);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.admin-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-1) var(--space-4);
+}
+
+.admin-choices .vv-check { min-height: var(--control-h); margin: 0; overflow-wrap: anywhere; }
+.admin-dialog .vvpt-scan-controls { --scan-border: var(--color-border); }
+.admin-discard { padding: var(--space-3); border: 1px solid var(--color-border-strong); }
+
+@media (max-width: 40rem) {
+  .admin-header .vv-header-tools { margin-inline-start: 0; }
+  .admin-dialog .vv-dialog-body { padding-inline: var(--space-3); }
+}
+
+/* マスク画像を同一オリジンで配信し、既存の CSP を維持する。 */
+.vv-dialog-icon-add { --vv-dialog-icon: url("../icons/admin-add.svg"); }
+.vv-dialog-icon-save { --vv-dialog-icon: url("../icons/admin-save.svg"); }
+.vv-dialog-icon-close { --vv-dialog-icon: url("../icons/admin-close.svg"); }
+
+#profile-defaults { margin: var(--space-2) 0 var(--space-4); }
+.admin-dialog #profile-defaults .vvpt-scan-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+#profile-defaults .vvpt-scan-segments > label { min-width: 0; }
+#profile-defaults .vvpt-scan-segments > label:last-child { margin-inline-end: 0; }
+#profile-defaults .vvpt-scan-segments span {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding-inline: var(--space-1);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
